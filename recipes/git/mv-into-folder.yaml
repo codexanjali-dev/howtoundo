@@ -3,7 +3,7 @@ args: [files..., folder/]
 what: It moved files into a folder and staged the move.
 undo: full
 steps:
-  - run: git mv {folder}/<file> <old-place>
+  - run: git mv {folder}/{file} {old_place}
     why: Move each file back to where it was
 source: https://git-scm.com/docs/git-mv
 examples:
@@ -12,11 +12,6 @@ examples:
 not_examples:
   - git mv old.txt new.txt
 proof:
-  fill:
-    file: |
-      echo old.txt
-    old-place: |
-      echo old.txt
   setup: |
     git init -q; mkdir docs; echo d > docs/d; echo a > old.txt; git add .; git commit -qm first
   check: |

@@ -1,0 +1,13 @@
+command: helm rollback
+args: [release, revision]
+what: It put a release back to an earlier revision, as a new revision.
+undo: full
+steps:
+  - run: helm history {release}
+    why: Find the revision you were on before the rollback. It is the one before the newest
+  - run: helm rollback {release} <revision>
+    why: Go back to it
+caveat: This restores Kubernetes objects, not your data.
+source: https://helm.sh/docs/helm/helm_rollback/
+examples:
+  - helm rollback web 1

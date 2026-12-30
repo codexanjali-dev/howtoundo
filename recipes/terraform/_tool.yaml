@@ -1,3 +1,5 @@
+value_flags:
+  anywhere: [-var, -var-file, -state, -state-out, -backup, -backup-out, -lock-timeout, -target, -replace]
 where:
   terraform: [-chdir]
 aliases:

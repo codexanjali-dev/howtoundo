@@ -1,0 +1,21 @@
+command: git reset
+not_flags: ['--', --hard, --soft, --keep, --merge, -p|--patch]
+args: [commit, files...]
+min_args: 2
+what: It unstaged your changes to these files. The files themselves were not modified.
+undo: full
+steps:
+  - run: git add -- {files}
+    why: Stage them again
+caveat: If you had staged only part of a file, pick those parts again with `git add -p`.
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git reset HEAD src/app.js
+not_examples:
+  - git reset HEAD~1
+proof:
+  run: |
+    git reset -q HEAD f
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first; echo b > f; git add f
+  check: test "$(git diff --cached --name-only)" = f

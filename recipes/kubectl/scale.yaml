@@ -1,5 +1,6 @@
 command: kubectl scale
 args: [resource...]
+value_flags: [-f, --filename, --replicas, --current-replicas, --resource-version, --timeout]
 what: It changed how many copies of a workload run.
 undo: full
 steps:

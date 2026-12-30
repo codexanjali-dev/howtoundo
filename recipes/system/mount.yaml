@@ -1,0 +1,18 @@
+command: mount
+value_flags: [-t, --types, -o, --options, -L, --label, -U, --uuid]
+args: [device, folder]
+min_args: 2
+what: It made a disk or folder available inside another folder. Files that were already in that folder are hidden, not deleted.
+undo: full
+steps:
+  - run: sudo umount {folder}
+    why: Detach it again
+caveat: If it says the target is busy, leave the folder in every terminal and close programs that use it. `lsof +f -- <folder>` lists them.
+source: https://man7.org/linux/man-pages/man8/umount.8.html
+examples:
+  - sudo mount /dev/sdb1 /mnt/usb
+proof:
+  needs: sudo
+  run: sudo mount -t tmpfs tmpfs usb
+  setup: mkdir usb; echo a > usb/hidden
+  check: test "$(cat usb/hidden)" = a

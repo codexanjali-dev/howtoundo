@@ -1,0 +1,5 @@
+aliases:
+  bundle exec rails: rails
+  rails g: rails generate
+  rake db:migrate: rails db:migrate
+  bundle exec rake db:migrate: rails db:migrate

@@ -1,0 +1,12 @@
+command: docker volume prune
+what: It deleted volumes that no container was using, and all data in them.
+undo: none
+steps:
+  - run: docker volume ls
+    why: See which volumes are left. Named volumes were deleted only if you added --all
+caveat: Docker keeps no copy. You need a backup of the data.
+next_time: List them first with `docker volume ls --filter dangling=true`.
+source: https://docs.docker.com/reference/cli/docker/volume/prune/
+examples:
+  - docker volume prune
+  - docker volume prune --all --force

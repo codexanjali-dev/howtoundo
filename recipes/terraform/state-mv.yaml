@@ -1,7 +1,6 @@
 command: terraform state mv
 args: [source, destination]
 min_args: 2
-# State-file and variable overrides cannot be copied safely into a generic inverse.
 not_flags: [-state, -state-out, -backup, -backup-out, -var, -var-file, -ignore-remote-version]
 what: It moved a resource to a different address in Terraform state. The real resource was not changed.
 undo: full
@@ -9,8 +8,8 @@ steps:
   - run: terraform state mv {destination} {source}
     why: Move the resource back to its original state address by reversing the two addresses
   - run: terraform plan
-    why: Review the plan before applying anything
-caveat: Use the same workspace and state backend. Check that the original address is vacant and that no one changed the state in the meantime. Reverse any matching configuration edits separately. Do not apply a plan with unexpected changes.
+    why: Check that no changes are planned
+caveat: Verify that the backend, workspace, configuration and provider are the same as before. If you renamed the resource in your configuration too, rename it back, or the plan may want to replace it.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/mv
 examples:
   - terraform state mv aws_s3_bucket.old aws_s3_bucket.new
@@ -18,10 +17,11 @@ examples:
 not_examples:
   - terraform state mv aws_s3_bucket.old
   - terraform state mv -dry-run aws_s3_bucket.old aws_s3_bucket.new
-  - terraform state mv -state=other.tfstate aws_s3_bucket.old aws_s3_bucket.new
   - terraform state mv -state-out other.tfstate aws_s3_bucket.old aws_s3_bucket.new
-  - terraform state mv -var-file settings.tfvars aws_s3_bucket.old aws_s3_bucket.new
-  - terraform state mv -backup=backup.tfstate aws_s3_bucket.old aws_s3_bucket.new
+  - terraform state mv -var-file=prod.tfvars aws_s3_bucket.old aws_s3_bucket.new
+  - terraform state mv -var 'env=prod' aws_s3_bucket.old aws_s3_bucket.new
+  - terraform state mv -backup=other.tfstate aws_s3_bucket.old aws_s3_bucket.new
+  - terraform state mv -ignore-remote-version aws_s3_bucket.old aws_s3_bucket.new
 proof:
   needs: terraform
   run: |

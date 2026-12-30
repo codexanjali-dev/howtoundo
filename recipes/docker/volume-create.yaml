@@ -1,0 +1,17 @@
+command: docker volume create
+value_flags: [-d, --driver, -o, --opt, --label, --name]
+args: [volume]
+what: It created an empty volume.
+undo: full
+steps:
+  - run: docker volume rm {volume}
+    why: Delete it. Docker refuses while a container uses it
+caveat: If a volume with this name already existed, the command changed nothing. Do not delete that one, because its data would be lost.
+source: https://docs.docker.com/reference/cli/docker/volume/rm/
+examples:
+  - docker volume create htu-data
+proof:
+  needs: docker
+  setup: docker volume rm htu-data >/dev/null 2>&1 || true
+  check: |
+    ! docker volume inspect htu-data >/dev/null 2>&1

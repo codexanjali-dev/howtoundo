@@ -1,0 +1,3 @@
+tool: php
+aliases:
+  artisan: php artisan

@@ -1,0 +1,12 @@
+command: dotnet ef database update
+what: It changed the database to match your newest Entity Framework migrations.
+undo: partial
+steps:
+  - run: dotnet ef migrations list
+    why: Find the migration that the database was on before
+  - run: dotnet ef database update <previous-migration>
+    why: Go back to that one. Use 0 to reverse all of them
+caveat: Data in tables or columns that the migration removed does not come back. Repeat --project or --context if you used it.
+source: https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing
+examples:
+  - dotnet ef database update

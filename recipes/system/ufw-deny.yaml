@@ -1,0 +1,17 @@
+command: ufw deny
+args: [rule...]
+min_args: 1
+what: It added a firewall rule to block traffic.
+undo: full
+steps:
+  - run: sudo ufw delete deny {rule}
+    why: Delete that rule
+caveat: Traffic is allowed again only if another rule or the default lets it in. If the rule already existed, the command changed nothing.
+source: https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html
+examples:
+  - sudo ufw deny 8081/tcp
+proof:
+  needs: sudo
+  setup: sudo ufw delete deny 8081/tcp >/dev/null 2>&1 || true
+  check: |
+    ! sudo ufw show added | grep -q 8081

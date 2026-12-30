@@ -1,12 +1,12 @@
 command: cp
-not_flags: [-t|--target-directory]
+not_flags: [-t|--target-directory, -r|-R|-a|--recursive|--archive]
 args: [files..., folder/]
 what: It copied files into a folder, overwriting files there with the same names.
 undo: partial
 steps:
-  - run: rm -i -- {folder}/<file>
+  - run: rm -i -- {folder}/{file}
     why: Delete each copy, after checking it really is the copy
-caveat: If a file was overwritten, its old contents are gone. For a copied folder, check what is inside before you delete it with `rm -r`.
+caveat: If a file was overwritten, its old contents are gone.
 next_time: Use `cp -i`, which asks before overwriting.
 source: https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html
 examples:
@@ -15,8 +15,5 @@ examples:
 not_examples:
   - cp a.txt b.txt
 proof:
-  fill:
-    file: |
-      echo a.txt
   setup: mkdir docs; echo a > a.txt
   check: test -e a.txt && test ! -e docs/a.txt

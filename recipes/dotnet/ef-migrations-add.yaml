@@ -1,0 +1,12 @@
+command: dotnet ef migrations add
+args: [name]
+min_args: 1
+what: It wrote a new Entity Framework migration. The database has not changed yet.
+undo: full
+steps:
+  - run: dotnet ef migrations remove
+    why: Delete the last migration and put the model snapshot back
+caveat: If you already updated a database of your own with it, first run `dotnet ef database update <previous-migration>`. Do not remove a migration that ran on a shared or production database. Repeat --project or --context if you used it.
+source: https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing
+examples:
+  - dotnet ef migrations add AddUsers

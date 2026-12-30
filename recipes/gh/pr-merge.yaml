@@ -1,0 +1,12 @@
+command: gh pr merge
+value_flags: [-b, --body, -F, --body-file, -t, --subject, -A, --author-email, --match-head-commit]
+args: [pr]
+what: It merged a pull request.
+undo: partial
+steps:
+  - run: gh pr revert {pr}
+    why: Open a new pull request that reverses this one. Merge that to finish. Older versions of gh do not have this, so use the Revert button on the page of the merged pull request
+caveat: The original commits stay in the history. If you used --delete-branch, the pull request's page has a button to restore the branch.
+source: https://cli.github.com/manual/gh_pr_revert
+examples:
+  - gh pr merge 42 --squash

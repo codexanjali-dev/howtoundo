@@ -1,0 +1,19 @@
+command: git remote set-url
+not_flags: [--add, --delete, --push]
+args: [remote, url]
+min_args: 2
+what: It changed the address that a remote points to. Nothing was uploaded or downloaded.
+undo: partial
+steps:
+  - run: git remote set-url {remote} <old-url>
+    why: Put the old address back. Copy it from your Git host
+caveat: Git does not keep the old address. Another clone of the repository may still have it in `git remote -v`.
+source: https://git-scm.com/docs/git-remote
+examples:
+  - git remote set-url origin git@github.com:me/project.git
+proof:
+  fill:
+    old-url: |
+      echo ../up
+  setup: git init -q; git remote add origin ../up
+  check: test "$(git remote get-url origin)" = ../up

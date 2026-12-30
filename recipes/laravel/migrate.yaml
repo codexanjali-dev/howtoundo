@@ -1,0 +1,14 @@
+command: php artisan migrate
+not_flags: [--pretend]
+what: It changed the database to match your newest migrations.
+undo: partial
+steps:
+  - run: php artisan migrate:status
+    why: See which migrations ran, and in which batch
+  - run: php artisan migrate:rollback
+    why: Reverse the last batch. Add --step=1 to reverse only the last migration
+caveat: Data in tables or columns that the migration removed does not come back.
+next_time: Preview with `php artisan migrate --pretend`.
+source: https://laravel.com/docs/migrations
+examples:
+  - php artisan migrate

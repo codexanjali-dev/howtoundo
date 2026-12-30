@@ -1,0 +1,15 @@
+command: add-apt-repository
+not_flags: [-r|--remove, -L|--list]
+args: [repository]
+min_args: 1
+what: It added a source of packages to your system.
+undo: partial
+steps:
+  - run: sudo add-apt-repository --remove {repository}
+    why: Remove the source
+  - run: sudo apt update
+    why: Forget the packages it offered
+caveat: Packages you installed or upgraded from it stay. To go back to the Ubuntu versions of a PPA's packages, use `ppa-purge`.
+source: https://manpages.ubuntu.com/manpages/noble/en/man1/add-apt-repository.1.html
+examples:
+  - sudo add-apt-repository ppa:deadsnakes/ppa

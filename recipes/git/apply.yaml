@@ -1,0 +1,16 @@
+command: git apply
+not_flags: [-R|--reverse, --cached, --index, --check, --stat, --numstat, --summary]
+args: [patches...]
+what: It changed your files as the patch says, without staging or committing anything.
+undo: full
+steps:
+  - run: git apply -R {patches}
+    why: Apply the patch backwards. Git changes nothing if the files no longer fit it
+source: https://git-scm.com/docs/git-apply
+examples:
+  - git apply fix.patch
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git diff > ../fix.patch; git checkout -q f; cp ../fix.patch .
+  check: test "$(cat f)" = a

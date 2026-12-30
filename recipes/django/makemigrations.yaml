@@ -1,0 +1,14 @@
+command: python manage.py makemigrations
+not_flags: [--check]
+what: It wrote new migration files. The database has not changed yet.
+undo: full
+steps:
+  - run: python manage.py showmigrations
+    why: Check that the new migration has no X in front. If it has one, first reverse it with `python manage.py migrate <app> <previous-migration>`
+  - run: rm -i -- <app>/migrations/<file>
+    why: Delete the new file. The command printed its name
+caveat: Do not delete a migration that other people already have.
+source: https://docs.djangoproject.com/en/stable/topics/migrations/
+examples:
+  - python manage.py makemigrations
+  - python3 manage.py makemigrations books

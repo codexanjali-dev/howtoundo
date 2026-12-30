@@ -1,0 +1,17 @@
+command: ufw allow
+args: [rule...]
+min_args: 1
+what: It added a firewall rule to let traffic in.
+undo: full
+steps:
+  - run: sudo ufw delete allow {rule}
+    why: Delete that rule
+caveat: If you removed the rule for SSH, you can lock yourself out of a remote machine. If the rule already existed, the command changed nothing.
+source: https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html
+examples:
+  - sudo ufw allow 8081/tcp
+proof:
+  needs: sudo
+  setup: sudo ufw delete allow 8081/tcp >/dev/null 2>&1 || true
+  check: |
+    ! sudo ufw show added | grep -q 8081

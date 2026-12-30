@@ -1,12 +1,13 @@
 command: git branch
 flags: [-m|-M|--move]
 args: [old, new]
+min_args: 2
 what: It renamed a branch.
 undo: full
 steps:
   - run: git branch -m {new} {old}
     why: Give it the old name back
-caveat: If you typed only one name, Git renamed the current branch to it. Then run `git branch -m <old-name>`. If -M replaced an existing branch, find its last commit with `git fsck --lost-found`.
+caveat: If -M replaced an existing branch, find its last commit with `git fsck --lost-found`.
 source: https://git-scm.com/docs/git-branch
 examples:
   - git branch -m topic feature

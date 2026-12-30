@@ -1,0 +1,15 @@
+command: gzip
+not_flags: [-d|--decompress|--uncompress, -k|--keep, -c|--stdout|--to-stdout, -l|--list, -t|--test, -r|--recursive]
+args: [file, more...]
+min_args: 1
+what: It compressed the file and replaced it with one that ends in .gz.
+undo: full
+steps:
+  - run: gunzip -- {file}.gz
+    why: Get the original file back. Do this for each file you compressed
+source: https://www.gnu.org/software/gzip/manual/gzip.html
+examples:
+  - gzip notes.txt
+proof:
+  setup: echo a > notes.txt
+  check: test "$(cat notes.txt)" = a && test ! -e notes.txt.gz

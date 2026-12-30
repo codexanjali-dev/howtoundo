@@ -39,6 +39,7 @@ export function check({ tools, recipes }) {
     if (r.undo !== 'full' && !r.caveat) bad('say what is lost in "caveat" when undo is not full');
     if (!r.source.startsWith('https://')) bad('"source" must be an https link');
     const names = (r.args ?? []).map(argName);
+    if (r.args?.at(-1).endsWith('/')) names.push('file', 'old_place');
     if (r.refspec && !names.includes(r.refspec)) bad(`"refspec" names "${r.refspec}", but "args" does not list it`);
     for (const s of r.steps) {
       for (const [, n] of s.run.matchAll(/\{([a-z][a-z_]*)\}/g)) if (!names.includes(n)) bad(`step uses {${n}} but "args" does not list it`);

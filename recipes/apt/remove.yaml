@@ -1,4 +1,5 @@
 command: apt remove
+not_flags: [--purge]
 args: [packages...]
 what: It removed packages and kept their system-wide settings files.
 undo: full

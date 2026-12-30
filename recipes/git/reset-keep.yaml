@@ -1,0 +1,17 @@
+command: git reset
+flags: [--keep|--merge]
+args: [commit]
+min_args: 1
+what: It moved your branch to another commit, and kept your uncommitted edits.
+undo: full
+steps:
+  - run: git reset --keep ORIG_HEAD
+    why: Move the branch back to where it was
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git reset --keep HEAD~1
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git commit -qam second; git rev-parse HEAD > ../before
+  check: test "$(git rev-parse HEAD)" = "$(cat ../before)"

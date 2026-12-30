@@ -1,7 +1,9 @@
 // Matching engine. No Node APIs here: the website runs this same file.
 
 const WRAPPERS = { sudo: ['-u', '-g', '-h', '-p'], doas: ['-u'], command: [], time: [], nohup: [], env: ['-u'] };
-const NO_CHANGE_FLAGS = ['--help', '--dry-run', '-dry-run']; // terraform uses a single dash
+// Tools that only print. "cat a > b" is still looked up, as a redirect.
+const PRINTS = ['cat', 'date', 'df', 'diff', 'du', 'echo', 'file', 'grep', 'head', 'history', 'id', 'less', 'ls', 'man', 'printf', 'ps', 'pwd', 'stat', 'tail', 'wc', 'which', 'whoami'];
+const NO_CHANGE_FLAGS = ['--help', '--dry-run', '-dry-run', '--dryrun']; // terraform uses a single dash, aws no second one
 
 /** Split a shell line into simple commands, each an argv array. `> file` becomes its own [">", file]. */
 export const parse = (line) => split(line).map((c) => c.argv);
@@ -105,7 +107,8 @@ const startsWith = (words, start) => start.every((w, i) => words[i] === w);
 function expand(words, tools) {
   for (const { aliases = {} } of Object.values(tools)) {
     for (const [from, to] of Object.entries(aliases)) {
-      if (startsWith(words, from.split(' '))) return [...to.split(' '), ...words.slice(from.split(' ').length)];
+      // Again, because "apt-get remove --purge" becomes "apt remove --purge" and then "apt purge"
+      if (startsWith(words, from.split(' '))) return expand([...to.split(' '), ...words.slice(from.split(' ').length)], tools);
     }
   }
   return words;
@@ -166,8 +169,16 @@ function bind(specs, words) {
   specs.forEach((spec, i) => {
     const take = i === variadic ? Math.max(0, rest.length - after) : 1;
     const got = rest.splice(0, take);
-    if (got.length) values[argName(spec)] = spec.endsWith('/') ? got.map((w) => w.replace(/(.)\/+$/, '$1')) : got;
+    // Nobody can tell what "$(docker ps -q)" or "$DIR" stood for, so it stays a <placeholder>
+    if (!got.length || got.some((w) => /[$`]/.test(w))) return;
+    values[argName(spec)] = spec.endsWith('/') ? got.map((w) => w.replace(/(.)\/+$/, '$1')) : got;
   });
+  // One file moved into a folder: say exactly where it is now
+  const [source, ...others] = values.files ?? [];
+  if (specs.at(-1)?.endsWith('/') && source && !others.length && !/[*?[]/.test(source)) {
+    const file = source.replace(/\/+$/, '').split('/').pop();
+    if (file && !/^\.{1,2}$/.test(file)) Object.assign(values, { file: [file], old_place: [source] });
+  }
   return values;
 }
 
@@ -183,7 +194,7 @@ export function quote(s) {
 export const joinArgv = (args) => args.map((a) => (a.startsWith('~') ? `'~'${a.slice(1) && quote(a.slice(1))}` : quote(a))).join(' ');
 
 const fill = (text, values) =>
-  text.replace(/\{([a-z][a-z_]*)\}/g, (_, name) => values[name]?.map(quote).join(' ') ?? `<${name}>`);
+  text.replace(/\{([a-z][a-z_]*)\}/g, (_, name) => values[name]?.map(quote).join(' ') ?? `<${name.replaceAll('_', '-')}>`);
 
 /** Repeat the flags that say where the command ran, so that the undo does not hit another cluster or folder. */
 function inPlace(run, places) {
@@ -214,11 +225,11 @@ function matchOne({ argv, sudo }, { recipes, tools }) {
     const rest = words.slice(sub.length);
     const needsFolder = specs.at(-1)?.endsWith('/') ?? false;
     if (rest.length < (r.min_args ?? 0) || (needsFolder && !isFolder(rest, specs))) continue;
-    const score = sub.length * 10 + (r.flags?.length ?? 0) + (needsFolder || r.min_args ? 0.5 : 0);
+    const score = sub.length * 10 + (r.flags?.length ?? 0) + (needsFolder ? 0.5 : 0) + (r.min_args ?? 0) / 10;
     if (!best || score > best.score) best = { r, score, places, values: bind(specs, rest) };
   }
   if (!best) {
-    harmless ||= reads.some((c) => startsWith(read().words, c.split(' ')));
+    harmless ||= PRINTS.includes(tool) || reads.some((c) => startsWith(read().words, c.split(' ')));
     return { argv, tool, recipe: null, harmless, related: recipes.filter((r) => r.command.split(' ')[0] === tool).map((r) => r.id) };
   }
   const { r, places, values } = best;

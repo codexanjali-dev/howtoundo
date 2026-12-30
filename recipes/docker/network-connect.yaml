@@ -1,0 +1,18 @@
+command: docker network connect
+value_flags: [--alias, --ip, --ip6, --link, --link-local-ip, --driver-opt, --gw-priority]
+args: [network, container]
+what: It added a running container to a network.
+undo: full
+steps:
+  - run: docker network disconnect {network} {container}
+    why: Take it out of the network again
+source: https://docs.docker.com/reference/cli/docker/network/disconnect/
+examples:
+  - docker network connect app-net web
+proof:
+  needs: docker
+  setup: |
+    docker rm -f web >/dev/null 2>&1 || true; docker network rm app-net >/dev/null 2>&1 || true
+    docker network create app-net; docker run -d --name web busybox sleep 1000
+  check: |
+    test -z "$(docker network inspect -f '{{range .Containers}}{{.Name}}{{end}}' app-net)"

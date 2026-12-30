@@ -1,0 +1,18 @@
+command: git branch
+flags: [-u|--set-upstream-to]
+value_flags: [-u, --set-upstream-to]
+what: It chose which remote branch your branch pulls from and compares itself with.
+undo: partial
+steps:
+  - run: git branch --unset-upstream
+    why: Remove the link. Add the branch name if it is not the one you are on
+caveat: Git does not keep the previous one. If your branch had one, set it again with `git branch -u <remote>/<branch>`.
+source: https://git-scm.com/docs/git-branch
+examples:
+  - git branch -u origin/main
+proof:
+  setup: |
+    git init -q --bare ../up; git init -q; git remote add origin ../up
+    git commit -q --allow-empty -m first; git push -q origin main
+  check: |
+    test -z "$(git for-each-ref --format='%(upstream)' refs/heads/main)"

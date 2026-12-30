@@ -17,12 +17,22 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
+      # The site says which commit it shows, so the step at the end knows what changed since the last deployment
+      - run: |
+          live=$(curl -sf https://matrixlolz.github.io/howtoundo/commit.txt | grep -xE '[0-9a-f]{40}' || true)
+          echo "LIVE=$live" >> "$GITHUB_ENV"
+          git rev-parse HEAD > dist/site/commit.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # A search engine that does not answer must not make the deployment fail
+      - continue-on-error: true
+        run: node scripts/indexnow.js "$LIVE"

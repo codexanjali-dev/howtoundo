@@ -1,0 +1,13 @@
+command: alembic upgrade
+not_flags: [--sql]
+what: It changed the database to match your newest migrations.
+undo: partial
+steps:
+  - run: alembic history --indicate-current
+    why: See where the database is now, and where it was before
+  - run: alembic downgrade -1
+    why: Reverse the last migration. To go back further, name a revision instead of -1
+caveat: Data in tables or columns that the migration removed does not come back.
+source: https://alembic.sqlalchemy.org/en/latest/tutorial.html
+examples:
+  - alembic upgrade head

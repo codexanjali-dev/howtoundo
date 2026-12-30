@@ -1,0 +1,19 @@
+command: git config
+not_flags: [--global, --system, --worktree, -f|--file, --blob, --unset, --unset-all, --get, --get-all, --get-regexp, --add, --replace-all, --rename-section, --remove-section, -l|--list, -e|--edit]
+not_args: [get, set, unset, list, edit, rename-section, remove-section]
+args: [key, value]
+min_args: 2
+what: It changed a setting for this repository only.
+undo: partial
+steps:
+  - run: git config --unset {key}
+    why: Remove the setting, so that your personal one applies again
+caveat: Git does not keep the previous value. If this repository had one, set it again.
+source: https://git-scm.com/docs/git-config
+examples:
+  - git config user.email me@example.com
+not_examples:
+  - git config user.email
+proof:
+  setup: git init -q
+  check: test "$(git config user.email)" = t@example.com

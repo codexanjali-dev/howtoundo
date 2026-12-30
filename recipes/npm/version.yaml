@@ -1,0 +1,23 @@
+command: npm version
+not_flags: [--no-git-tag-version, --prefix|-C]
+args: [new]
+min_args: 1
+what: It changed the version in package.json. In a Git repository it also made a commit and a tag.
+undo: full
+steps:
+  - run: git tag -d v<version>
+    why: Delete the tag. npm printed its name
+  - run: git reset --keep HEAD~1
+    why: Remove the commit, and with it the new version number
+caveat: If you already pushed, also run `git push origin --delete v<version>`, and use `git revert HEAD` instead of the second step. Without Git, set the old number with `npm version <old-version>`.
+source: https://docs.npmjs.com/cli/commands/npm-version/
+examples:
+  - npm version patch
+proof:
+  fill:
+    version: |
+      echo 1.0.1
+  setup: |
+    git init -q; echo '{"name":"a","version":"1.0.0"}' > package.json; git add .; git commit -qm first
+  check: |
+    grep -q '"version":"1.0.0"' package.json && test -z "$(git tag)"

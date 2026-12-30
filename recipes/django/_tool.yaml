@@ -1,0 +1,5 @@
+tool: python
+aliases:
+  python3 manage.py: python manage.py
+  py manage.py: python manage.py
+  manage.py: python manage.py

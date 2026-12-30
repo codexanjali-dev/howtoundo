@@ -1,0 +1,13 @@
+command: gh release create
+value_flags: [-t, --title, -n, --notes, -F, --notes-file, --target, --discussion-category, --notes-start-tag]
+args: [tag, files...]
+what: It published a release on GitHub, and created the tag if it did not exist.
+undo: partial
+steps:
+  - run: gh release delete {tag} --cleanup-tag
+    why: Delete the release and its tag. Leave out --cleanup-tag if the tag existed before
+caveat: People may already have downloaded it, and followers of the repository may have been notified. The tag may also have started a deployment.
+next_time: Add --draft, then publish after you have looked at it.
+source: https://cli.github.com/manual/gh_release_delete
+examples:
+  - gh release create v1.0.0 --notes "First release"

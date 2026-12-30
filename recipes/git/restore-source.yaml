@@ -1,0 +1,21 @@
+command: git restore
+flags: [--source|-s]
+not_flags: [--staged|-S]
+value_flags: [--source, -s]
+args: [files...]
+what: It overwrote your files with the version from another commit. Nothing was staged.
+undo: partial
+steps:
+  - run: git restore -- {files}
+    why: Go back to the version you had staged or committed
+caveat: Edits you had not staged are gone. Check your editor's undo or local history (in VS Code, the Timeline panel).
+next_time: Run `git stash` first, if you have edits in those files.
+source: https://git-scm.com/docs/git-restore
+examples:
+  - git restore --source HEAD~1 src/app.js
+proof:
+  run: |
+    git restore --source HEAD~1 f
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first; echo b > f; git commit -qam second
+  check: test "$(cat f)" = b

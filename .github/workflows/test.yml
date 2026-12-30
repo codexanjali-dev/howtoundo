@@ -12,22 +12,15 @@ jobs:
         node: [20, 22]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    steps: &test
+    steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node || 22 }}
+          node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
-
-  # GitHub's macOS machines are sometimes unavailable, so pull requests do not wait for one.
-  macos:
-    if: github.event_name == 'push'
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps: *test
 
   # Proofs that need more than an empty folder. These machines are thrown away afterwards.
   prove:

@@ -1,0 +1,25 @@
+command: kubectl config use-context
+args: [context]
+what: It chose which cluster your next kubectl commands go to.
+undo: full
+steps:
+  - run: kubectl config get-contexts
+    why: Find the one you used before
+  - run: kubectl config use-context <previous>
+    why: Switch back to it
+caveat: Commands you ran since then went to the other cluster. Undo those separately.
+next_time: Add --context to a single command instead of switching.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_config/kubectl_config_use-context/
+examples:
+  - kubectl config use-context prod
+proof:
+  needs: kubectl
+  run: kubectl --kubeconfig ./k config use-context prod
+  fill:
+    previous: |
+      echo dev
+  setup: |
+    kubectl --kubeconfig ./k config set-context dev; kubectl --kubeconfig ./k config set-context prod
+    kubectl --kubeconfig ./k config use-context dev
+  check: |
+    test "$(kubectl --kubeconfig ./k config current-context)" = dev

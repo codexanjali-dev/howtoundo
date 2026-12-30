@@ -1,0 +1,21 @@
+command: git fetch
+not_flags: [-p|--prune]
+args: [remote]
+what: It downloaded new commits. It did not change your branches or your files.
+undo: full
+steps:
+  - run: git update-ref refs/remotes/{remote}/<branch> {remote}/<branch>@{1}
+    why: You rarely need this. It makes your copy of the remote branch point where it did before the fetch
+caveat: The downloaded commits stay in the repository and do no harm. The next fetch or pull moves the branch forward again.
+source: https://git-scm.com/docs/git-fetch
+examples:
+  - git fetch origin
+proof:
+  fill:
+    branch: |
+      echo main
+  setup: |
+    git init -q ../up; git -C ../up commit -q --allow-empty -m first
+    git clone -q ../up .; git -C ../up commit -q --allow-empty -m second
+    git rev-parse origin/main > ../before
+  check: test "$(git rev-parse origin/main)" = "$(cat ../before)"

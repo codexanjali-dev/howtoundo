@@ -3,3 +3,4 @@ value_flags:
 where:
   gh pr: [-R, --repo]
   gh issue: [-R, --repo]
+  gh release: [-R, --repo]

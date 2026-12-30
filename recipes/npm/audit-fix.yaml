@@ -1,0 +1,24 @@
+command: npm audit fix
+not_flags: [--prefix|-C]
+what: It moved packages to versions without known security problems, and changed package-lock.json. With --force, it may also have changed package.json and moved to new major versions.
+undo: full
+steps:
+  - run: git diff package.json package-lock.json
+    why: Check for other edits of yours in these files. The next step drops them too
+  - run: git restore package.json package-lock.json
+    why: Bring back the committed versions of both files
+  - run: npm ci
+    why: Reinstall exactly what the lock file says
+caveat: The security problems come back too. If the lock file was never committed, the old versions are not recorded anywhere.
+next_time: Preview with `npm audit fix --dry-run`.
+source: https://docs.npmjs.com/cli/commands/npm-audit/
+examples:
+  - npm audit fix
+  - npm audit fix --force
+proof:
+  needs: network
+  setup: |
+    git init -q; npm init -y >/dev/null; echo node_modules > .gitignore; npm install --silent lodash@4.17.20
+    git add .; git commit -qm first
+  check: |
+    grep -q '"version": "4.17.20"' node_modules/lodash/package.json

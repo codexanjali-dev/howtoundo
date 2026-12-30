@@ -1,0 +1,20 @@
+command: usermod
+flags: [-a, -G]
+args: [group, user]
+min_args: 2
+what: It added a user to a group and kept their other groups.
+undo: full
+steps:
+  - run: sudo gpasswd -d {user} {group}
+    why: Take the user out of the group. It counts from their next login
+caveat: If you named several groups, do this once for each. Do not remove your own account from the sudo or wheel group unless you have another way to become root.
+source: https://man7.org/linux/man-pages/man1/gpasswd.1.html
+examples:
+  - sudo usermod -aG users htu-dan
+proof:
+  needs: sudo
+  setup: |
+    sudo userdel -r htu-dan >/dev/null 2>&1 || true
+    sudo useradd htu-dan; sudo gpasswd -d htu-dan users >/dev/null 2>&1 || true
+  check: |
+    ! getent group users | grep -q htu-dan

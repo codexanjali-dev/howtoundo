@@ -1,0 +1,28 @@
+command: npm link
+args: [package]
+min_args: 1
+what: It linked a globally linked package into this project's node_modules.
+undo: full
+steps:
+  - run: npm unlink --no-save {package}
+    why: Remove the link from this project. Without --no-save, npm would also remove the package from package.json. The global link stays
+  - run: npm install
+    why: If your project depends on the package, install the published version again
+caveat: This does not undo `npm link` with no package name. That form creates the global link. See `howtoundo npm link`.
+next_time: To remove the global link as well, run `npm uninstall -g <package>`.
+source: https://docs.npmjs.com/cli/commands/npm-link/
+examples:
+  - npm link htu-link-pkg
+proof:
+  needs: network
+  setup: |
+    echo "prefix=$HOME/global" > ~/.npmrc
+    mkdir -p ~/global/lib ../pkg
+    printf '%s\n' '{"name":"htu-link-pkg","version":"1.0.0"}' > ../pkg/package.json
+    npm link ../pkg
+    echo '{"name":"app","version":"1.0.0","dependencies":{"htu-link-pkg":"file:../pkg-1"}}' > package.json
+    cp -r ../pkg ../pkg-1; npm install --install-links
+  check: |
+    test -e node_modules/htu-link-pkg && test "$(readlink -f node_modules/htu-link-pkg)" != "$(readlink -f ../pkg)"
+    grep -q htu-link-pkg package.json
+    test -e ~/global/lib/node_modules/htu-link-pkg

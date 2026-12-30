@@ -3,17 +3,17 @@ not_flags: [--hard, --soft, --keep, --merge]
 what: It unstaged changes and, if you named a commit, moved your branch there. Your files were left alone.
 undo: partial
 steps:
-  - run: git reset ORIG_HEAD
-    why: If you named a commit, move the branch back to where it was
   - run: git add <files>
-    why: If you only unstaged files, stage them again
+    why: If you only unstaged files, stage them again. Do not use the next step
+  - run: git reset ORIG_HEAD
+    why: If you named a commit, such as HEAD~1, move the branch back to where it was
 caveat: Git does not remember which changes were staged, so you choose them again. Your files are safe.
 source: https://git-scm.com/docs/git-reset
 examples:
   - git reset HEAD~1
   - git reset file.txt
 proof:
-  steps: [1]
+  steps: [2]
   setup: |
     git init -q; echo a > f; git add f; git commit -qm first
     echo b > f; git commit -qam second; git rev-parse HEAD > ../before

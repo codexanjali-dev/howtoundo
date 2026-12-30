@@ -1,5 +1,5 @@
 command: git restore
-not_flags: [--staged|-S]
+not_flags: [--staged|-S, --source|-s]
 args: [files...]
 value_flags: [--source, -s]
 what: It overwrote your files with an older version. Your unstaged edits were not saved anywhere.

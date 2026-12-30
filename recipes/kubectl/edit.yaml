@@ -1,0 +1,24 @@
+command: kubectl edit
+args: [resource...]
+what: It changed a resource in the cluster as soon as you saved the file.
+undo: partial
+steps:
+  - run: kubectl rollout undo {resource}
+    why: For a Deployment, StatefulSet or DaemonSet, go back to the version before your edit
+  - run: kubectl apply -f <file>
+    why: For anything else, apply the file you deployed from
+caveat: The first step covers only changes to the pods, such as the image or environment. It does not bring back the number of replicas.
+next_time: Save a copy first with `kubectl get <resource> -o yaml > before.yaml`.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/
+examples:
+  - kubectl edit deployment/htu-edit
+proof:
+  needs: kubectl
+  steps: [1]
+  run: KUBE_EDITOR="sed -i s/busybox:1.36/busybox:1.37/" kubectl edit deployment/htu-edit
+  setup: |
+    kubectl delete deployment htu-edit --ignore-not-found
+    kubectl create deployment htu-edit --image=busybox:1.36
+    until kubectl get replicaset -l app=htu-edit -o name | grep -q htu-edit; do sleep 1; done
+  check: |
+    test "$(kubectl get deployment htu-edit -o jsonpath='{.spec.template.spec.containers[0].image}')" = busybox:1.36

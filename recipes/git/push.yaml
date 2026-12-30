@@ -7,7 +7,7 @@ steps:
     why: Make a new commit that reverses the pushed one, for each commit you regret
   - run: git push
     why: Share the reversal
-caveat: The old commits stay visible in the history. If you pushed a password or key, revoke it now, because removing the commit is not enough.
+caveat: If you pushed a new branch or a tag by mistake, delete it instead with `git push <remote> --delete <name>`. The old commits stay visible in the history. If you pushed a password or key, revoke it now, because removing the commit is not enough.
 source: https://git-scm.com/docs/git-revert
 examples:
   - git push

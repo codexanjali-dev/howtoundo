@@ -1,5 +1,5 @@
 command: rsync
-flags: [--delete]
+flags: [--delete|--del|--delete-before|--delete-during|--delete-delay|--delete-after|--delete-excluded]
 what: It made the target match the source, deleting everything extra in the target.
 undo: none
 steps:

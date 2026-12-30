@@ -1,0 +1,13 @@
+command: git sparse-checkout set
+what: It removed most files from your working folder and kept only the folders you named. Nothing was deleted from the repository.
+undo: full
+steps:
+  - run: git sparse-checkout disable
+    why: Bring all files back
+source: https://git-scm.com/docs/git-sparse-checkout
+examples:
+  - git sparse-checkout set docs
+proof:
+  setup: |
+    git init -q; mkdir docs src; echo a > docs/a; echo b > src/b; git add .; git commit -qm first
+  check: test -e docs/a && test -e src/b

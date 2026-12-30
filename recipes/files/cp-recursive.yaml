@@ -1,0 +1,24 @@
+command: cp
+flags: [-r|-R|-a|--recursive|--archive]
+not_flags: [-t|--target-directory]
+args: [sources..., target]
+min_args: 2
+what: It copied folders with everything in them, overwriting files at the target with the same names.
+undo: partial
+steps:
+  - run: ls -la -- {target}
+    why: Check where the copy is. If the target existed before, the copy is a folder inside it. If not, the target itself is the copy
+  - run: rm -ri -- <copy>
+    why: Delete the copy. It asks before each file, so you can stop when something is not part of it
+caveat: If files were overwritten, their old contents are gone.
+next_time: Use `cp -ri`, which asks before overwriting.
+source: https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html
+examples:
+  - cp -r site backup
+  - cp -a site/ /srv/backup/
+proof:
+  fill:
+    copy: |
+      echo backup
+  setup: mkdir site; echo a > site/f
+  check: test -e site/f && test ! -e backup

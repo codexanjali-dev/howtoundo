@@ -1,0 +1,16 @@
+command: kubectl run
+value_flags: [--image, --port, --env, --labels, --overrides, --restart, --image-pull-policy]
+args: [name]
+what: It created a pod and started it.
+undo: full
+steps:
+  - run: kubectl delete pod {name}
+    why: Stop it and delete it
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_delete/
+examples:
+  - kubectl run htu-pod --image=busybox:1.36 -- sleep 1000
+proof:
+  needs: kubectl
+  setup: kubectl delete pod htu-pod --ignore-not-found
+  check: |
+    ! kubectl get pod htu-pod 2>/dev/null

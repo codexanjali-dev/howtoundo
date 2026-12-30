@@ -4,7 +4,7 @@ The most useful thing you can add is a recipe: one YAML file that says how to un
 
 ## Add a recipe
 
-1. Pick a command from [WANTED.md](WANTED.md), or any other command you know well.
+1. Pick a command from [WANTED.md](WANTED.md), or any other command you know well. The [good first issues](https://github.com/matrixlolz/howtoundo/labels/good%20first%20issue) are for people who are new here, so please take one of those and leave the rest for others.
 2. Create `recipes/<tool>/<name>.yaml`. You can do this on the GitHub website.
 3. Try the undo yourself.
 4. Open a pull request. The checks tell you if something is missing.
@@ -52,7 +52,7 @@ In a step, `{branch}` is replaced by what the user typed. Write `<sha>` for some
 | `not_examples` | Command lines that must not match |
 | `refspec` | For `git push`: the argument in which `+main`, `:main` and `HEAD:main` all mean `main` |
 
-In `args`, a name that ends in `/` must be a folder, as in `mv a.txt docs/`. If several recipes match, the one with more subcommands wins, then the one with more flags.
+In `args`, a name that ends in `/` must be a folder, as in `mv a.txt docs/`. The steps can then use `{file}` for the name of the moved file and `{old_place}` for where it was. If several recipes match, the one with more subcommands wins, then the one with more flags.
 
 ### Settings for a whole tool
 

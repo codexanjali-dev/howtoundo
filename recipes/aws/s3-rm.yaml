@@ -1,13 +1,17 @@
 command: aws s3 rm
 args: [uri]
+min_args: 1
 what: It deleted objects from an S3 bucket.
 undo: partial
 steps:
   - run: aws s3api list-object-versions --bucket <bucket> --prefix <key>
     why: If the bucket has versioning, find the delete marker's VersionId
   - run: aws s3api delete-object --bucket <bucket> --key <key> --version-id <marker-id>
-    why: Delete the marker. The object comes back
+    why: Delete the marker, not a version. The object comes back. Repeat this for each object
 caveat: Without versioning, the objects are gone unless you have a backup or a replica.
 source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html
 examples:
   - aws s3 rm s3://my-bucket/report.csv
+  - aws --profile work s3 rm s3://my-bucket/logs --recursive --exclude '*.gz'
+not_examples:
+  - aws s3 rm s3://my-bucket/report.csv --dryrun

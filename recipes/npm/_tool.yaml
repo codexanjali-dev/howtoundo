@@ -10,4 +10,4 @@ aliases:
   npm remove: npm uninstall
   npm up: npm update
   npm upgrade: npm update
-harmless: [ls, list, view, outdated, search]
+harmless: [ls, list, view, outdated, search, version]

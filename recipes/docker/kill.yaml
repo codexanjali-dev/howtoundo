@@ -1,5 +1,5 @@
 command: docker kill
-value_flags: [-s, --signal]
+not_flags: [-s|--signal]
 args: [containers...]
 what: It ended a container at once. Its files are still there.
 undo: full

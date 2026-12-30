@@ -1,0 +1,12 @@
+command: rails db:migrate
+what: It changed the database to match your newest migrations.
+undo: partial
+steps:
+  - run: rails db:migrate:status
+    why: See which migrations ran
+  - run: rails db:rollback
+    why: Reverse the last one. Add STEP=3 to reverse the last three
+caveat: Data in tables or columns that the migration removed does not come back. Some migrations cannot be reversed, and Rails then stops with IrreversibleMigration.
+source: https://guides.rubyonrails.org/active_record_migrations.html
+examples:
+  - rails db:migrate

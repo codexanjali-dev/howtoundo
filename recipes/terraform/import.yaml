@@ -1,0 +1,22 @@
+command: terraform import
+not_flags: [-state, -state-out]
+args: [address, id]
+min_args: 2
+what: It made Terraform track something that already existed. The real resource was not changed.
+undo: full
+steps:
+  - run: terraform state rm {address}
+    why: Make Terraform forget it again. The real resource stays
+caveat: Remove its block from your configuration too. Otherwise the next apply creates a second one.
+source: https://developer.hashicorp.com/terraform/cli/commands/state/rm
+examples:
+  - terraform import aws_s3_bucket.logs my-bucket
+proof:
+  needs: terraform
+  run: |
+    terraform import terraform_data.logs some-id
+  setup: |
+    echo 'resource "terraform_data" "logs" {}' > main.tf
+    terraform init -input=false >/dev/null
+  check: |
+    test -z "$(terraform state list 2>/dev/null)"

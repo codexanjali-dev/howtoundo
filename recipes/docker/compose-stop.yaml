@@ -1,0 +1,16 @@
+command: docker compose stop
+what: It stopped the project's containers. The containers and their files are still there.
+undo: full
+steps:
+  - run: docker compose start
+    why: Start them again. Add the service names if you stopped only some
+source: https://docs.docker.com/reference/cli/docker/compose/start/
+examples:
+  - docker compose stop
+proof:
+  needs: docker
+  setup: |
+    printf 'services:\n  app:\n    image: busybox\n    command: sleep 1000\n' > compose.yaml
+    docker compose up -d
+  check: |
+    test -n "$(docker compose ps -q --status running)"

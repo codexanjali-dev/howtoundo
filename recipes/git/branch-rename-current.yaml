@@ -1,0 +1,20 @@
+command: git branch
+flags: [-m|-M|--move]
+args: [new]
+what: It renamed the branch you are on.
+undo: full
+steps:
+  - run: git reflog show {new}
+    why: If you forgot the old name, look for the line that says "renamed"
+  - run: git branch -m <old-name>
+    why: Give it the old name back
+caveat: If -M replaced an existing branch, find its last commit with `git fsck --lost-found`.
+source: https://git-scm.com/docs/git-branch
+examples:
+  - git branch -M main
+proof:
+  fill:
+    old-name: |
+      git reflog show main | sed -n 's|.*renamed refs/heads/\(.*\) to .*|\1|p' | head -n 1
+  setup: git init -q -b master; git commit -q --allow-empty -m first
+  check: test "$(git branch --show-current)" = master

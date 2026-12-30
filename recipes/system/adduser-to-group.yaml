@@ -1,0 +1,20 @@
+command: adduser
+value_flags: [--home, --shell, --uid, --gid, --ingroup, --gecos, --comment, --conf]
+args: [user, group]
+min_args: 2
+what: On Debian and Ubuntu, it added a user to a group.
+undo: full
+steps:
+  - run: sudo gpasswd -d {user} {group}
+    why: Take the user out of the group. It counts from their next login
+caveat: Do not remove your own account from the sudo group unless you have another way to become root.
+source: https://manpages.debian.org/stable/adduser/adduser.8.en.html
+examples:
+  - sudo adduser htu-cat users
+proof:
+  needs: sudo
+  setup: |
+    sudo userdel -r htu-cat >/dev/null 2>&1 || true
+    sudo useradd htu-cat; sudo gpasswd -d htu-cat users >/dev/null 2>&1 || true
+  check: |
+    ! getent group users | grep -q htu-cat

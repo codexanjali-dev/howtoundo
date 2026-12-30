@@ -12,13 +12,10 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `kubectl label`
 - `kubectl annotate`
 - `kubectl rollout pause`
-- `npm link`
 - `npm deprecate`
-- `npm uninstall -g`
 - `brew pin`
 - `brew tap`
 - `brew services start`
-- `apt-mark hold`
 - `systemctl start`
 - `gh pr ready`
 - `gh issue lock`
@@ -28,8 +25,6 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `git remote add`
 - `git stash apply`
 - `git switch -C`
-- `git worktree add`
-- `git bisect start`
 - `yarn remove`
 - `ln` without `-s`
 - `tar -c`
@@ -37,9 +32,7 @@ If you are new here, start with the first group. A good contribution is a recipe
 
 ## Needs some experience
 
-- `git submodule add`
 - `git filter-branch` and `git filter-repo`
-- `git worktree remove`
 - `git lfs track`
 - `kubectl patch`
 - `kubectl taint`

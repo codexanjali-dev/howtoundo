@@ -1,0 +1,22 @@
+command: kubectl expose
+value_flags: [--port, --target-port, --type, --name, --protocol, --external-ip, --load-balancer-ip, --cluster-ip, --session-affinity, -f, --filename]
+args: [resource...]
+what: It created a service, so that other programs can reach your pods.
+undo: full
+steps:
+  - run: kubectl delete service <service>
+    why: Delete it. The service has the name of the resource you exposed, unless you used --name
+caveat: With --type=LoadBalancer, a new service gets a new public address if you create it again.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_expose/
+examples:
+  - kubectl expose deployment htu-web --port=80
+proof:
+  needs: kubectl
+  fill:
+    service: |
+      echo htu-web
+  setup: |
+    kubectl delete deployment,service htu-web --ignore-not-found
+    kubectl create deployment htu-web --image=busybox:1.36
+  check: |
+    ! kubectl get service htu-web 2>/dev/null

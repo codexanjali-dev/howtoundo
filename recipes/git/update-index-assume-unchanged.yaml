@@ -1,0 +1,16 @@
+command: git update-index
+flags: [--assume-unchanged]
+args: [files...]
+what: It told Git to stop checking files for changes, so your edits to them no longer show up.
+undo: full
+steps:
+  - run: git update-index --no-assume-unchanged {files}
+    why: Let Git notice changes again
+caveat: To list every file marked this way, run `git ls-files -v` and look for lines that start with a small letter.
+source: https://git-scm.com/docs/git-update-index
+examples:
+  - git update-index --assume-unchanged config.json
+proof:
+  setup: |
+    git init -q; echo a > config.json; git add .; git commit -qm first; echo b > config.json
+  check: test -n "$(git status --porcelain)"

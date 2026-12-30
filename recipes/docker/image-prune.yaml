@@ -1,0 +1,15 @@
+command: docker image prune
+what: It deleted images without a name. With --all, it deleted every image that no container uses.
+undo: partial
+steps:
+  - run: docker images
+    why: See which images are left
+  - run: docker pull <image>
+    why: Download a missing one again, if it came from a registry
+  - run: docker build -t <image> .
+    why: Build it again if it was your own
+caveat: An image you never pushed and cannot rebuild is gone.
+source: https://docs.docker.com/reference/cli/docker/image/prune/
+examples:
+  - docker image prune
+  - docker image prune -a

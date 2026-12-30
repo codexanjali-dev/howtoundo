@@ -1,0 +1,18 @@
+command: adduser
+value_flags: [--home, --shell, --uid, --gid, --ingroup, --gecos, --comment, --conf]
+args: [user]
+what: It created a user account with a home folder.
+undo: full
+steps:
+  - run: sudo userdel -r {user}
+    why: Delete the account and its home folder
+caveat: Leave out -r if the home folder existed before or holds files you need.
+source: https://manpages.debian.org/stable/adduser/adduser.8.en.html
+examples:
+  - sudo adduser htu-ann
+proof:
+  needs: sudo
+  run: sudo adduser --disabled-password --gecos "" htu-ann
+  setup: sudo userdel -r htu-ann >/dev/null 2>&1 || true
+  check: |
+    ! id htu-ann >/dev/null 2>&1 && test ! -e /home/htu-ann

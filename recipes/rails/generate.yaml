@@ -1,0 +1,13 @@
+command: rails generate
+args: [generator, name, fields...]
+min_args: 2
+what: It created new files, and may have added routes.
+undo: full
+steps:
+  - run: rails destroy {generator} {name}
+    why: Delete the files it created and the routes it added
+caveat: This deletes the files even if you have edited them since. If you already ran `rails db:migrate`, run `rails db:rollback` first, while the migration file still exists.
+source: https://guides.rubyonrails.org/command_line.html
+examples:
+  - rails generate scaffold Post title:string
+  - bin/rails g model User

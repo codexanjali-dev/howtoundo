@@ -1,0 +1,13 @@
+command: apt autoremove
+what: It removed packages that were installed only because another package needed them.
+undo: partial
+steps:
+  - run: less /var/log/apt/history.log
+    why: See which packages were removed. The newest entry is at the end
+  - run: sudo apt install <packages>
+    why: Install the ones you need again
+caveat: With --purge, your changes to their settings files in /etc are gone.
+next_time: Run `sudo apt-mark manual <package>` for a package you want to keep.
+source: https://manpages.debian.org/stable/apt/apt-get.8.en.html
+examples:
+  - sudo apt autoremove

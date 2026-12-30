@@ -1,0 +1,13 @@
+command: python manage.py migrate
+what: It changed the database to match your newest migrations.
+undo: partial
+steps:
+  - run: python manage.py showmigrations
+    why: See which migrations ran, and find the one before
+  - run: python manage.py migrate <app> <previous-migration>
+    why: Go back to that one. Use zero to reverse all migrations of the app
+caveat: Data in tables or columns that the migration removed does not come back. Some migrations cannot be reversed, and Django then stops with IrreversibleError.
+source: https://docs.djangoproject.com/en/stable/topics/migrations/
+examples:
+  - python manage.py migrate
+  - ./manage.py migrate books

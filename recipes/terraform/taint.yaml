@@ -1,0 +1,23 @@
+command: terraform taint
+args: [address]
+min_args: 1
+what: It marked a resource to be destroyed and created again on the next apply. Nothing has happened to it yet.
+undo: full
+steps:
+  - run: terraform untaint {address}
+    why: Remove the mark, so that the resource stays
+caveat: If you already ran an apply, the resource was replaced and this no longer helps.
+next_time: Use `terraform apply -replace=<address>`, which shows you the plan first.
+source: https://developer.hashicorp.com/terraform/cli/commands/untaint
+examples:
+  - terraform taint aws_instance.web
+proof:
+  needs: terraform
+  run: |
+    terraform taint terraform_data.logs
+  setup: |
+    echo 'resource "terraform_data" "logs" {}' > main.tf
+    terraform init -input=false >/dev/null
+    terraform apply -auto-approve >/dev/null
+  check: |
+    terraform plan -detailed-exitcode >/dev/null

@@ -1,0 +1,16 @@
+command: docker network create
+value_flags: [-d, --driver, --subnet, --gateway, --ip-range, -o, --opt, --label, --scope]
+args: [network]
+what: It created a network for containers.
+undo: full
+steps:
+  - run: docker network rm {network}
+    why: Delete it. Docker refuses while a container still uses it
+source: https://docs.docker.com/reference/cli/docker/network/rm/
+examples:
+  - docker network create app-net
+proof:
+  needs: docker
+  setup: docker network rm app-net >/dev/null 2>&1 || true
+  check: |
+    ! docker network inspect app-net >/dev/null 2>&1

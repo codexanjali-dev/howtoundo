@@ -40,6 +40,7 @@ test('the undo runs in the same place as the command', () => {
   assert.equal(undo('git -C repo commit -C HEAD'), 'git -C repo reset --soft HEAD~1');
   assert.equal(undo('docker --context prod compose -f a.yml -f b.yml up -d'), 'docker --context prod compose -f a.yml -f b.yml down');
   assert.equal(undo('docker compose down -v'), 'docker compose up -d');
+  assert.equal(undo('aws s3 rm s3://b/k --profile work'), 'aws --profile work s3api delete-object --bucket <bucket> --key <key> --version-id <marker-id>');
   assert.equal(undo('terraform -chdir=infra state mv a.b a.c'), 'terraform -chdir=infra plan');
   assert.equal(undo('gh pr close 4 -R me/repo'), 'gh pr -R me/repo reopen 4');
   assert.equal(undo('kubectl --context "a; b" cordon n'), "kubectl --context 'a; b' uncordon n");
@@ -54,12 +55,16 @@ test('other ways to write a command find the same recipe', () => {
   assert.deepEqual(ids('docker image rm nginx'), ['docker/rmi']);
   assert.deepEqual(ids('python3 -m pip install requests'), ['pip/install']);
   assert.deepEqual(ids('tar xzf a.tgz'), ['files/tar-extract']);
+  assert.deepEqual(ids('apt-get remove --purge nginx'), ['apt/purge']);
   assert.deepEqual(ids('terraform apply -destroy'), ['terraform/destroy']);
+  assert.deepEqual(ids('./manage.py migrate'), ['django/migrate']);
+  assert.deepEqual(ids('bundle exec rails g model User'), ['rails/generate']);
 });
 
 test('moving into a folder never offers to rename the folder', () => {
   for (const line of ['mv a.txt docs/', 'mv a.txt ..', 'mv a b docs']) assert.deepEqual(ids(line), ['files/mv-into-folder'], line);
-  assert.equal(first('mv a.txt docs/').steps[0].run, 'mv -n -- docs/<file> <old-place>');
+  assert.equal(first('mv x/a.txt docs/').steps[0].run, 'mv -n -- docs/a.txt x/a.txt');
+  assert.equal(first('mv a b docs').steps[0].run, 'mv -n -- docs/<file> <old-place>');
   assert.deepEqual(ids('git mv a.txt docs/'), ['git/mv-into-folder']);
   assert.deepEqual(ids('mv a.txt b.txt'), ['files/mv']);
 });
@@ -70,8 +75,16 @@ test('git push refspecs', () => {
   for (const spec of ['+main', '+HEAD:main', '+x:refs/heads/main']) assert.equal(first(`git push origin ${spec}`).steps[0].run, 'git reflog show origin/main', spec);
 });
 
+test('the recipe that asks for more arguments wins', () => {
+  assert.deepEqual(ids('sudo adduser ann'), ['system/adduser']);
+  assert.deepEqual(ids('sudo adduser --gecos "" ann'), ['system/adduser']);
+  assert.deepEqual(ids('sudo adduser ann sudo'), ['system/adduser-to-group']);
+  assert.equal(first('sudo usermod -aG docker ann').steps[0].run, 'sudo gpasswd -d ann docker');
+});
+
 test('commands that only read are not mistaken for changes', () => {
-  for (const line of ['git tag', 'git tag --contains v1', 'kubectl get pods', 'terraform plan']) assert.equal(lookup(line, data)[0].harmless, true, line);
+  assert.deepEqual(ids('cat a > b'), ['files/redirect', null]);
+  for (const line of ['git tag', 'cat a', 'aws s3 sync a s3://b --delete --dryrun', 'git tag --contains v1', 'kubectl get pods', 'terraform plan']) assert.equal(lookup(line, data)[0].harmless, true, line);
   assert.deepEqual(ids('git config --global user.name'), [null]);
 });
 
@@ -83,6 +96,11 @@ test('arguments are filled in, and missing ones stay visible', () => {
   assert.equal(first('git branch -D topic').steps[1].run, 'git branch topic <sha>');
   assert.equal(first('git push -f').steps[0].run, 'git reflog show <remote>/<branch>');
   assert.equal(first('kubectl scale --replicas=0 deployment web').steps[0].run, 'kubectl describe deployment web');
+});
+
+test('what the shell filled in is not repeated as if it were a name', () => {
+  assert.equal(first('docker stop $(docker ps -q)').steps[0].run, 'docker start <containers>');
+  assert.equal(first('rm "$DIR/x"').steps[0].run, 'git restore -- <files>');
 });
 
 test('user text cannot inject shell syntax or terminal escapes into a step', () => {

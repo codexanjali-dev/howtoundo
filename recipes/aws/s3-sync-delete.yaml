@@ -1,0 +1,19 @@
+command: aws s3 sync
+flags: [--delete]
+args: [source, target]
+min_args: 2
+what: It made the target match the source, deleting everything extra in the target and overwriting files that differ.
+undo: partial
+steps:
+  - run: aws s3api list-object-versions --bucket <bucket> --prefix <key>
+    why: If the target is a bucket with versioning, find the delete marker's VersionId
+  - run: aws s3api delete-object --bucket <bucket> --key <key> --version-id <marker-id>
+    why: Delete the marker, not a version. The object comes back. Repeat this for each object
+caveat: An overwritten object has no delete marker. Download its earlier version and upload it again. Without versioning, and in a local folder, deleted and overwritten files are gone unless you have a backup.
+next_time: Preview with `aws s3 sync --dryrun`.
+source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html
+examples:
+  - aws s3 sync dist s3://my-site --delete
+  - aws s3 sync dist s3://my-site --delete --profile work --exclude '.git/*'
+not_examples:
+  - aws s3 sync dist s3://my-site --delete --dryrun

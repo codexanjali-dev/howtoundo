@@ -1,0 +1,17 @@
+command: useradd
+value_flags: [-b, --base-dir, -c, --comment, -d, --home-dir, -e, --expiredate, -f, --inactive, -g, --gid, -G, --groups, -k, --skel, -K, --key, -p, --password, -s, --shell, -u, --uid]
+args: [user]
+what: It created a user account.
+undo: full
+steps:
+  - run: sudo userdel -r {user}
+    why: Delete the account and its home folder
+caveat: Leave out -r if the home folder existed before or holds files you need.
+source: https://man7.org/linux/man-pages/man8/userdel.8.html
+examples:
+  - sudo useradd -m htu-bob
+proof:
+  needs: sudo
+  setup: sudo userdel -r htu-bob >/dev/null 2>&1 || true
+  check: |
+    ! id htu-bob >/dev/null 2>&1 && test ! -e /home/htu-bob
