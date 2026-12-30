@@ -1,15 +1,26 @@
 command: aws s3 sync
 flags: [--delete]
 args: [source, target]
-what: It made the target match the source, deleting everything extra in the target.
+min_args: 2
+not_flags: [--endpoint-url, --no-sign-request, --request-payer, --no-verify-ssl, --ca-bundle]
+what: It made the target match the source, deleting extra files or objects at the target and possibly overwriting existing ones.
 undo: partial
 steps:
+  - run: aws sts get-caller-identity
+    why: Only if the target was S3, verify the account and identity used in the original command
   - run: aws s3api list-object-versions --bucket <bucket> --prefix <key>
-    why: If the target is a bucket with versioning, find the delete marker's VersionId
-  - run: aws s3api delete-object --bucket <bucket> --key <key> --version-id <marker-id>
-    why: Delete the marker. The object comes back
-caveat: Without versioning, and in a local folder, deleted and overwritten files are gone unless you have a backup.
+    why: Only for a versioned S3 target, look up each exact key and its version from before the sync
+caveat: If the target was a local folder, skip the AWS steps and restore local backups. For S3, use the same credentials, account, region and endpoint as before, including environment settings. A prefix may list several keys. Verify each exact key and version and check for newer changes. In the S3 console, download the earlier version and upload it as the current version, preserving earlier versions. Do not permanently delete a version to restore it. Without retained versions or backups, deleted or overwritten data cannot be recovered.
 next_time: Preview with `aws s3 sync --dryrun`.
 source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html
 examples:
   - aws s3 sync dist s3://my-site --delete
+  - aws --profile work s3 sync dist s3://my-site --delete
+  - aws s3 sync dist s3://my-site --delete --profile=work --region=us-east-1
+  - aws s3 sync s3://my-site dist --delete
+not_examples:
+  - aws s3 sync --delete
+  - aws s3 sync dist s3://my-site --delete --dryrun
+  - aws s3 sync dist s3://my-site --delete --endpoint-url https://example.invalid
+  - aws s3 sync dist s3://my-site --delete --no-sign-request
+  - aws s3 sync dist s3://my-site --delete --request-payer requester

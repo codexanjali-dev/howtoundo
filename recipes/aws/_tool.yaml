@@ -1,0 +1,5 @@
+value_flags:
+  anywhere: [--profile, --region, --endpoint-url, --request-payer, --source-region, --include, --exclude, --ca-bundle, --output, --query, --page-size, --cli-read-timeout, --cli-connect-timeout]
+where:
+  aws: [--profile, --region]
+harmless: [sts get-caller-identity, s3api list-object-versions]
