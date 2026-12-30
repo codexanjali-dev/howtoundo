@@ -1,20 +1,32 @@
 command: terraform state rm
-args: [address]
-what: It made Terraform forget a resource. The real resource still exists.
-undo: full
+args: [addresses...]
+min_args: 1
+not_flags: [-state, -state-out]
+what: It made Terraform forget a resource, or everything in it if the address was a module. The real resources still exist.
+undo: partial
 steps:
-  - run: terraform import {address} <id>
-    why: Track it again, using the ID from your provider
+  - run: terraform plan
+    why: Find what it forgot. That is what the plan now wants to create
+  - run: terraform import <address> <id>
+    why: Track it again, one resource at a time, using the ID from your provider
   - run: terraform plan
     why: Check that no changes are planned
+caveat: Do not apply before the last plan is clean, or Terraform creates the resources a second time. Some resource types cannot be imported.
+next_time: Add `-dry-run` to see everything that an address matches.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/rm
 examples:
   - terraform state rm aws_s3_bucket.logs
+  - terraform state rm module.web aws_s3_bucket.logs
+not_examples:
+  - terraform state rm
+  - terraform state rm -dry-run aws_s3_bucket.logs
+  - terraform state rm -state=other.tfstate aws_s3_bucket.logs
 proof:
   needs: terraform
   run: |
     terraform state rm terraform_data.logs
   fill:
+    address: echo terraform_data.logs
     id: |
       cat ../id
   setup: |

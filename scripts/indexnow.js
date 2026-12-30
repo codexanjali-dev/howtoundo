@@ -1,21 +1,17 @@
 // Tells the search engines that support IndexNow, such as Bing, which pages changed.
-// Usage: node scripts/indexnow.js <commit before the push>
+// Usage: node scripts/indexnow.js <commit that was live before>. Without one, it reports every page.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { SITE } from './pages.js';
 
 const KEY = '50b3c99aadae2dbeaf7f74e984d52040'; // not a secret: site/<key>.txt shows that we own the site
-const before = process.argv[2];
+const live = process.argv[2];
 const { recipes } = JSON.parse(readFileSync(new URL('../dist/recipes.json', import.meta.url)));
 
 function changed() {
-  try {
-    const files = execFileSync('git', ['diff', '--name-only', before, 'HEAD'], { encoding: 'utf8' }).split('\n');
-    if (files.includes('scripts/indexnow.js')) return recipes; // first run: every page is new to them
-    return recipes.filter((r) => files.includes(`recipes/${r.id}.yaml`));
-  } catch {
-    return []; // a forced push or a first push has nothing to compare with
-  }
+  if (!live) return recipes;
+  const files = execFileSync('git', ['diff', '--name-only', live, 'HEAD'], { encoding: 'utf8' }).split('\n');
+  return recipes.filter((r) => files.includes(`recipes/${r.id}.yaml`));
 }
 
 const urlList = changed().map((r) => `${SITE}${r.id}/`);
