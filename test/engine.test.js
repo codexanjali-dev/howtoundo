@@ -48,7 +48,14 @@ test('user text cannot inject shell syntax or terminal escapes into a step', () 
   assert.equal(quote("it's"), `'it'\\''s'`);
   assert.equal(quote('a*'), "'a*'");
   assert.equal(quote('x\x1b[31m'), "'x[31m'");
-  assert.equal(first(`mkdir 'x; curl evil'`).steps[0].run, `rmdir 'x; curl evil'`);
+  assert.equal(first(`mkdir 'x; curl evil'`).steps[0].run, `rmdir -- 'x; curl evil'`);
+});
+
+test('literal tilde and leading-dash file names remain literal in undo advice', () => {
+  assert.equal(quote('~'), "'~'");
+  assert.equal(first("mkdir -- '~'").steps[0].run, "rmdir -- '~'");
+  assert.equal(first('mkdir -- -p').steps[0].run, 'rmdir -- -p');
+  assert.equal(first('mv -- a -f').steps[0].run, 'mv -n -- -f a');
 });
 
 test('harmless and unknown commands are told apart', () => {

@@ -136,7 +136,7 @@ export function quote(s) {
   // eslint-disable-next-line no-control-regex
   const clean = s.replace(/[\x00-\x1f\x7f-\x9f]/g, '');
   // Globs stay quoted: a file really named "a*" must not turn into `rmdir a*`.
-  return /^[\w@%+=:,./~^-]+$/.test(clean) ? clean : `'${clean.replaceAll("'", `'\\''`)}'`;
+  return /^[\w@%+=:,./^-]+$/.test(clean) ? clean : `'${clean.replaceAll("'", `'\\''`)}'`;
 }
 
 const fill = (text, values) =>

@@ -4,7 +4,7 @@ value_flags: [-m, --mode]
 what: It created folders.
 undo: full
 steps:
-  - run: rmdir {folders}
+  - run: rmdir -- {folders}
     why: Remove them. rmdir refuses if a folder is not empty
 caveat: With -p, parent folders it created stay. Remove those with rmdir too.
 source: https://www.gnu.org/software/coreutils/manual/html_node/rmdir-invocation.html
