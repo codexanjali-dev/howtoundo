@@ -1,20 +1,40 @@
 command: terraform state rm
-args: [address]
-what: It made Terraform forget a resource. The real resource still exists.
-undo: full
+args: [addresses...]
+min_args: 1
+not_flags: [-state, -state-out, -backup, -var, -var-file, -ignore-remote-version]
+what: It made Terraform forget one or more resource instances without destroying the real resources.
+undo: partial
 steps:
-  - run: terraform import {address} <id>
-    why: Track it again, using the ID from your provider
+  - run: terraform state list
+    why: Check which instances are still tracked in this workspace. Compare with the saved state or removal output
+  - run: terraform import <instance-address> <id>
+    why: Repeat for each missing instance, using its exact address and the provider's import ID
   - run: terraform plan
-    why: Check that no changes are planned
+    why: Review the proposed changes. Do not apply if Terraform wants to create or destroy unexpected resources
+caveat: Check that the backend, workspace, configuration and provider are the same as before. A module or resource address can match many instances. Import needs the exact address and ID of each one, and some resource types do not support import. It may not restore all of the original state. Keep any saved state backup and review it before considering restoration.
+next_time: Use terraform state rm -dry-run to see all matching instances first, and keep a state backup securely.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/rm
 examples:
   - terraform state rm aws_s3_bucket.logs
+  - terraform state rm aws_s3_bucket.logs aws_s3_bucket.backup
+  - terraform state rm module.web
+  - terraform -chdir=infra state rm 'aws_instance.web["blue"]'
+not_examples:
+  - terraform state rm
+  - terraform state rm -dry-run aws_s3_bucket.logs
+  - terraform state rm -state=other.tfstate aws_s3_bucket.logs
+  - terraform state rm -state other.tfstate aws_s3_bucket.logs
+  - terraform state rm -state-out=other.tfstate aws_s3_bucket.logs
+  - terraform state rm -backup=other.tfstate aws_s3_bucket.logs
+  - terraform state rm -var-file=prod.tfvars aws_s3_bucket.logs
+  - terraform state rm -var 'env=prod' aws_s3_bucket.logs
+  - terraform state rm -ignore-remote-version aws_s3_bucket.logs
 proof:
   needs: terraform
   run: |
     terraform state rm terraform_data.logs
   fill:
+    instance-address: echo terraform_data.logs
     id: |
       cat ../id
   setup: |
