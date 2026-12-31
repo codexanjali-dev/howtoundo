@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { joinArgv, lookup, title } from '../src/engine.js';
+import { lookupArgv, lookup, title } from '../src/engine.js';
 import { INIT } from '../src/shell.js';
 import { render, renderList } from '../src/render.js';
 
@@ -50,13 +50,14 @@ if (args[0] === '--list') {
   const rows = data.recipes.filter((r) => !args[1] || r.id.startsWith(`${args[1]}/`) || r.command.split(' ')[0] === args[1]);
   if (json) console.log(JSON.stringify(rows, null, 2));
   else if (rows.length) console.log(renderList(rows, title, Boolean(process.stdout.isTTY) && !process.env.NO_COLOR));
-  process.exit(rows.length ? 0 : 1);
-}
-if (args[0].startsWith('-')) fail(`Unknown option ${args[0]}. Try: howtoundo --help`);
+  // Let pending stdout writes drain, especially for a large JSON list in a pipe.
+  process.exitCode = rows.length ? 0 : 1;
+} else {
+  if (args[0].startsWith('-')) fail(`Unknown option ${args[0]}. Try: howtoundo --help`);
 
-// One argument is a whole shell line; several were already split by the user's shell.
-const line = args.length === 1 ? args[0] : joinArgv(args);
-const results = lookup(line, data);
-if (json) console.log(JSON.stringify(results, null, 2));
-else console.log(render(results, Boolean(process.stdout.isTTY) && !process.env.NO_COLOR));
-process.exitCode = results.some((r) => r.recipe) ? 0 : 1;
+  // One argument is a whole shell line; several were already split by the user's shell.
+  const results = args.length === 1 ? lookup(args[0], data) : lookupArgv(args, data);
+  if (json) console.log(JSON.stringify(results, null, 2));
+  else console.log(render(results, Boolean(process.stdout.isTTY) && !process.env.NO_COLOR));
+  process.exitCode = results.some((r) => r.recipe) ? 0 : 1;
+}

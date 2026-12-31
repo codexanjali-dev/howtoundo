@@ -33,7 +33,8 @@ function tested({ proven, steps }) {
   return proven.length === steps.length ? '. Our tests run this undo for real.' : `. Our tests run step ${proven.join(' and ')} for real.`;
 }
 
-function result({ argv, tool, recipe, harmless, related }) {
+function result({ argv, tool, recipe, harmless, related, blockedReason }) {
+  if (blockedReason) return el('article', {}, el('p', { className: 'verdict partial', textContent: blockedReason }));
   const shown = argv[0] === '>' ? `> ${quote(argv[1])}` : argv.map(quote).join(' ');
   const cmd = el('p', { className: 'cmd', textContent: `$ ${shown}` });
   if (harmless) return el('article', {}, cmd, el('p', { textContent: 'That only prints information, so there is nothing to undo.' }));
