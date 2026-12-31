@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { load } from '../scripts/load.js';
+import { check } from '../scripts/check.js';
 import { joinArgv, lookup, lookupArgv, parse } from '../src/engine.js';
 
 const data = JSON.parse(readFileSync(new URL('../dist/recipes.json', import.meta.url)));
@@ -159,4 +161,41 @@ test('built site renders the blocked message without a copy button or contributi
     globalThis.document = oldDocument;
     globalThis.fetch = oldFetch;
   }
+});
+
+
+test('kubectl edit proof fixture does not relax public recovery context checks', () => {
+  const command = 'kubectl edit deployment/htu-edit';
+  const run = line => spawnSync(process.execPath, [cli, '--json', line], { encoding: 'utf8' });
+  const plain = run(command);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(JSON.parse(plain.stdout)[0].recipe.steps[0].run, 'kubectl rollout undo deployment/htu-edit');
+  for (const line of [
+    `KUBE_EDITOR=editor-secret ${command}`,
+    `KUBECONFIG=/fixture/other ${command}`,
+    `KUBE_EDITOR=editor-secret KUBECONFIG=/fixture/other ${command}`,
+    `KUBECONFIG=/fixture/other KUBE_EDITOR=editor-secret ${command}`,
+    `KUBE_EDITOR="$(kubectl config use-context fixture)" ${command}`,
+    `env KUBE_EDITOR=editor-secret ${command}`,
+    `KUBE_EDITOR="sed -i s/busybox:1.36/busybox:1.37/" ${command}`,
+  ]) {
+    const r = run(line);
+    assert.equal(r.status, 1, r.stderr);
+    assert.equal(JSON.parse(r.stdout)[0].recipe, null);
+    assert.match(r.stdout, /Cannot safely suggest recovery/);
+    assert.doesNotMatch(r.stdout, /editor-secret|\/fixture\/other|sed -i|use-context fixture/);
+  }
+});
+
+test('proof-only kube_editor is nonempty text and limited to kubectl edit', () => {
+  const all = load();
+  assert.deepEqual(check(all), []);
+  const edit = all.recipes.find(r => r.id === 'kubectl/edit');
+  assert.ok(edit.proof.kube_editor);
+  for (const invalid of [null, 0, {}, [], '', '  ']) {
+    const r = { ...edit, proof: { ...edit.proof, kube_editor: invalid } };
+    assert.match(check({ ...all, recipes: [r] }).join('\n'), /proof\.kube_editor/);
+  }
+  assert.match(check({ ...all, recipes: [{ ...edit, proof: { ...edit.proof, needs: 'network' } }] }).join('\n'), /proof\.kube_editor/);
+  assert.match(check({ ...all, recipes: [{ ...edit, id: 'kubectl/other' }] }).join('\n'), /proof\.kube_editor/);
 });
