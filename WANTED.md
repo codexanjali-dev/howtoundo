@@ -40,7 +40,6 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `uv add`
 - `pnpm add`
 - `ln` without `-s`
-- `tar -c`
 - `ufw enable`
 
 ## Needs some experience
