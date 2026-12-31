@@ -26,6 +26,14 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `git stash apply`
 - `git switch -C`
 - `yarn remove`
+- `cargo add`
+- `cargo install`
+- `go get`
+- `composer require`
+- `gem install`
+- `bundle add`
+- `pipx install`
+- `dotnet add package`
 - `ln` without `-s`
 - `tar -c`
 - `ufw enable`

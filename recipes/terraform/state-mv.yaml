@@ -9,7 +9,7 @@ steps:
     why: Move the resource back to its original state address by reversing the two addresses
   - run: terraform plan
     why: Check that no changes are planned
-caveat: Verify that the backend, workspace, configuration and provider are the same as before. If you renamed the resource in your configuration too, rename it back, or the plan may want to replace it.
+caveat: Verify that the backend, workspace, configuration and provider are the same as before. Give Terraform plan the same usual variable options (such as -var and -var-file). If you renamed the resource in your configuration too, rename it back, or the plan may want to replace it.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/mv
 examples:
   - terraform state mv aws_s3_bucket.old aws_s3_bucket.new

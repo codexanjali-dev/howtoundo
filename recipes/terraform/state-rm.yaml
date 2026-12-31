@@ -11,7 +11,7 @@ steps:
     why: Track each independently verified missing resource instance using its exact address and provider ID
   - run: terraform plan
     why: Check that no changes are planned
-caveat: Verify the original backend, workspace, configuration and provider. Do not assume all planned creations were removed by this command. Do not apply if Terraform still proposes creating or destroying unexpected resources. Some resource types cannot be imported, and import may not restore the original state exactly.
+caveat: Verify the original backend, workspace, configuration and provider. Use the same usual variable options (such as -var and -var-file) for plan and import where applicable. Do not assume all planned creations were removed by this command. Do not apply if Terraform still proposes creating or destroying unexpected resources. Some resource types cannot be imported, and import may not restore the original state exactly.
 next_time: Add `-dry-run` to see everything that an address matches.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/rm
 examples:

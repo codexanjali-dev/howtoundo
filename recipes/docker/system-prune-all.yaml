@@ -1,0 +1,19 @@
+command: docker system prune
+flags: [-a|--all]
+what: It deleted stopped containers, networks and images that no container used, and the build cache.
+undo: partial
+steps:
+  - run: docker images
+    why: See which images are left
+  - run: docker pull <image>
+    why: Download a missing one again, if it came from a registry
+  - run: docker build -t <image> .
+    why: Build it again if it was your own
+  - run: docker compose up -d
+    why: In a Compose project, create its containers and networks again
+caveat: Files inside the deleted containers are gone, and so is an image you never pushed and cannot rebuild. Volumes were kept, unless you added --volumes. Then the unused anonymous ones are gone too.
+next_time: Leave out -a. Then images that have a name stay. Look first with `docker ps -a` and `docker images`.
+source: https://docs.docker.com/reference/cli/docker/system/prune/
+examples:
+  - docker system prune -a
+  - docker system prune -af --volumes

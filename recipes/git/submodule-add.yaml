@@ -1,24 +1,30 @@
 command: git submodule add
-not_flags: [-C, --git-dir, --work-tree]
-value_flags: [-b, --branch, --name, --reference, --depth]
+not_flags: [-C, --git-dir, --work-tree, --name]
+value_flags: [-b, --branch, --reference, --depth]
 args: [url, path]
 min_args: 1
 what: It cloned another repository into a folder and recorded it as a submodule.
 undo: full
 steps:
+  - run: git -C {path} status --short
+    why: Look for edits you made in the submodule. The steps below delete them, so commit and push them first if you want them
+  - run: git -C {path} log --oneline HEAD --branches --not --remotes
+    why: Look for commits that exist only here. Push them first too. No output means nothing is lost
   - run: git submodule deinit -f -- {path}
-    why: Unregister the submodule. This deletes the files in its folder, including edits you have not committed there
+    why: Unregister the submodule and empty its folder
   - run: git rm -f -- {path}
     why: Remove the folder and its entry from .gitmodules
   - run: test -s .gitmodules || git rm -f --ignore-unmatch -- .gitmodules
     why: If that add created .gitmodules, remove the empty file it left behind
   - run: rm -rf -- .git/modules/{path}
     why: Delete the clone Git kept under .git/modules. Git does not remove that copy by itself
-caveat: Run these from the top folder of your repository. Edits inside the new folder that you have not committed are deleted. If you already committed the submodule, these steps stage its removal. Commit that, or reset if you have not shared the commit.
+caveat: Run these from the top folder of your repository. Edits and commits in the new folder that you have not pushed are deleted. If you already committed the submodule, these steps stage its removal. Commit that, or reset if you have not shared the commit.
 source: https://git-scm.com/docs/git-submodule
 examples:
   - git submodule add https://github.com/example/lib.git lib
   - git submodule add ../up lib
+not_examples:
+  - git submodule add --name logical ../up lib
 proof:
   run: git -c protocol.file.allow=always submodule add ../up lib
   setup: |

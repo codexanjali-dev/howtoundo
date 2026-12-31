@@ -1,0 +1,33 @@
+command: kubectl delete namespace
+args: [name, others...]
+what: It deleted the namespace and everything inside it, such as deployments, services, secrets and volume claims.
+undo: partial
+steps:
+  - run: kubectl get namespace {name}
+    why: Check whether it is gone. If it still says Terminating, wait, because you cannot stop it
+  - run: kubectl create namespace {name}
+    why: Create it again. It is empty at first
+  - run: kubectl apply -n {name} -f <folder>
+    why: Create what was in it from the files you or your deploy tool used
+  - run: kubectl get pv
+    why: Look for volumes marked Released. Their data still exists
+caveat: If you deleted several, repeat this for each. Kubernetes keeps no copy. Secrets and settings that are in no file are gone, and so is the data in volumes whose reclaim policy is Delete.
+next_time: Save a copy first with `kubectl get all,configmap,secret,ingress,pvc -n <name> -o yaml > backup.yaml`. That file contains your secrets.
+source: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/
+examples:
+  - kubectl delete namespace staging
+  - kubectl delete ns staging
+proof:
+  needs: kubectl
+  steps: [2, 3]
+  fill:
+    folder: |
+      echo files
+  setup: |
+    kubectl delete namespace staging --ignore-not-found --wait
+    kubectl create namespace staging
+    mkdir files
+    kubectl create deployment web -n staging --image=registry.k8s.io/pause:3.9 --dry-run=client -o yaml > files/web.yaml
+    kubectl apply -f files
+  check: |
+    kubectl get deployment web -n staging
