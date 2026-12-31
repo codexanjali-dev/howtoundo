@@ -149,7 +149,7 @@ test('htu init prints a function for each supported shell', () => {
   const nu = run('--init', 'nu');
   assert.match(nu.stdout, /history/);
   assert.match(nu.stdout, /howtoundo \.\.\.\$rest/);
-  const usage = run('--init', 'powershell');
+  const usage = run('--init', 'nosuchshell');
   assert.equal(usage.status, 2);
   assert.match(usage.stderr, /bash\|zsh\|fish\|nu/);
   assert.match(run('--help').stdout, /bash\|zsh\|fish\|nu/);

@@ -9,9 +9,12 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `docker network rm`
 - `docker rename`
 - `docker tag`
+- `docker update`
 - `kubectl label`
 - `kubectl annotate`
 - `kubectl rollout pause`
+- `kubectl set env`
+- `helm repo add`
 - `npm deprecate`
 - `brew pin`
 - `brew tap`
@@ -24,6 +27,7 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `git branch` with a new name
 - `git remote add`
 - `git stash apply`
+- `git notes add`
 - `git switch -C`
 - `yarn remove`
 - `cargo add`
@@ -33,7 +37,8 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `gem install`
 - `bundle add`
 - `pipx install`
-- `dotnet add package`
+- `uv add`
+- `pnpm add`
 - `ln` without `-s`
 - `tar -c`
 - `ufw enable`
@@ -48,7 +53,6 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `dnf install` (look at `dnf history undo`)
 - `apt upgrade`
 - `brew upgrade`
-- `pnpm add`
 - `cargo publish` and `cargo yank`
 - `gem push`
 - `conda install` (look at conda revisions)

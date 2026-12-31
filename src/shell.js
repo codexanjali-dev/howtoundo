@@ -15,7 +15,7 @@ export const INIT = {
 end`,
   nu: `def --wrapped htu [...rest] {
   if ($rest | is-empty) {
-    howtoundo (history | last | get command)
+    howtoundo (history | where command != "htu" | last | get command)
   } else {
     howtoundo ...$rest
   }

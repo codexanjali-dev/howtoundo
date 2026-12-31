@@ -1,0 +1,2 @@
+aliases:
+  dotnet package add: dotnet add package
