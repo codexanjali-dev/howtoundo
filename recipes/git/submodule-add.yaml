@@ -10,6 +10,10 @@ steps:
     why: Find the exact section name whose path matches the submodule. The name can differ from the folder
   - run: git --literal-pathspecs ls-files --stage -- {path}
     why: Confirm exactly one entry with mode 160000 for the intended path. Stop if it is not a submodule
+  - run: git -C {path} status --short
+    why: Review edits in the submodule before changing how the parent tracks it
+  - run: git -C {path} log --oneline HEAD --branches --not --remotes
+    why: Review commits without known remote references; an empty list is not a guarantee that everything has been backed up
   - run: git --literal-pathspecs rm --cached -- {path}
     why: Remove only the recorded submodule entry from the index, keeping the folder and its work
   - run: git config -f .gitmodules --remove-section "submodule.<name>"

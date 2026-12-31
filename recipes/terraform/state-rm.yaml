@@ -11,7 +11,7 @@ steps:
     why: Track it again, one resource at a time, using the ID from your provider
   - run: terraform plan
     why: Check that no changes are planned
-caveat: Do not apply before the last plan is clean, or Terraform creates the resources a second time. Some resource types cannot be imported.
+caveat: Give `terraform plan` the same `-var` and `-var-file` options as usual. Do not apply before the last plan is clean, or Terraform creates the resources a second time. Some resource types cannot be imported.
 next_time: Add `-dry-run` to see everything that an address matches.
 source: https://developer.hashicorp.com/terraform/cli/commands/state/rm
 examples:
